@@ -1,0 +1,3 @@
+policy,TP,FP,FN,TN,alerts,precision,recall,fpr,accuracy,dollar_recall,missed_loss,alerts_per_day_full_volume,cost_missed_fraud,cost_fraud_past_review,cost_review,cost_false_positive,total_cost,fpr_250_plus
+Score 70+,45,97,18,6652,142,0.3169,0.7143,0.0144,0.9831,0.7368,4376.36,116.3934,4826.36,1337.484,1165.82,1455.0,8784.664,0.038
+Expected loss,47,73,16,6676,120,0.3917,0.746,0.0108,0.9869,0.7855,3565.94,98.3607,3965.94,1423.526,985.2,1095.0,7469.666,0.0759

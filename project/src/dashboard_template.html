@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fraud alert monitor</title>
+<style>
+@font-face{font-family:Plex;font-weight:400;src:url(data:font/woff2;base64,/*F2*/)}
+@font-face{font-family:Plex;font-weight:600;src:url(data:font/woff2;base64,/*F3*/)}
+:root{color-scheme:dark;--bg:#15181b;--main:#1d2125;--ink:#e6eef2;--sub:#9fadb6;--line:#363d43;--rule:#6f7f89;--ok:#3f5a69;--okr:#a9d3e6;--bad:#ff5652}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Plex,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.page{display:grid;grid-template:"main side" minmax(720px,100vh)/minmax(0,1fr) 350px;max-width:1500px;margin:auto}
+main{grid-area:main;background:var(--main);padding:34px 40px 20px}
+aside{grid-area:side;padding:30px 30px 24px;display:flex;flex-direction:column}
+.co{font-weight:600;font-size:18px;margin:0 0 20px}
+nav{display:grid;gap:2px;margin-bottom:34px}nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:4px;color:var(--sub);text-decoration:none}nav a:hover{color:var(--ink)}nav [aria-current]{color:var(--ink);font-weight:600;background:var(--main)}
+h1{font-size:32px;line-height:1.1;margin:0;font-weight:600}
+.hero{display:flex;flex-wrap:wrap;gap:8px 52px;margin:18px 0 14px;min-height:96px}.hero div{color:var(--sub);max-width:240px;line-height:1.3}.hero b{display:block;color:var(--ink);font-size:58px;line-height:1.05;letter-spacing:-.02em;font-weight:600}.hero .bad b{color:var(--bad)}
+table{border-collapse:collapse;width:100%}caption{text-align:left;font-weight:600;padding-bottom:8px}th,td{padding:9px 0;text-align:right;font-weight:400;border-top:1px solid var(--line)}th:first-child{text-align:left;padding-right:8px}td{font-size:18px}thead th{border:0;color:var(--sub);font-size:14px;padding:0 0 6px 8px;vertical-align:bottom}
+.miss th,.miss td{color:var(--bad);font-weight:600}.sum th,.sum td{border-top:1px solid var(--rule);border-bottom:3px double var(--rule);font-weight:600}
+table+table,.ctl{margin-top:30px}.foot{margin:auto 0 0;padding-top:20px;color:var(--sub);font-size:14px}
+.ctl p{margin:0 0 10px;font-weight:600}.seg{display:flex;gap:6px}.seg button{flex:1;min-height:44px;font:inherit;color:var(--sub);background:none;border:1px solid var(--line);border-radius:4px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--okr);border-color:var(--okr);color:#15181b;font-weight:600}
+.plot{position:relative}svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--sub);font-size:15px}svg .h{fill:var(--ink);font-weight:600;font-size:16px}
+.c{fill:var(--ok);stroke:var(--okr)}.m{fill:var(--bad);stroke:var(--main)}.g{fill:none;stroke:var(--rule);stroke-width:1.3}.g.on{stroke:var(--ink)}.off{opacity:.45}
+input{position:absolute;margin:0;height:44px;appearance:none;-webkit-appearance:none;background:none;cursor:ew-resize}
+input::-webkit-slider-runnable-track{height:2px;background:var(--rule)}input::-moz-range-track{height:2px;background:var(--rule)}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-12px;border-radius:50%;background:var(--ink);border:4px solid var(--main);box-shadow:0 0 0 1.5px var(--ink)}
+input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ink);border:4px solid var(--main);box-shadow:0 0 0 1.5px var(--ink)}
+:focus-visible{outline:2px solid var(--okr);outline-offset:2px}
+.key{margin:44px 0 0;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 22px}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;background:var(--ok);border:1px solid var(--okr);vertical-align:-1px}.key .r{background:var(--bad);border-color:var(--bad)}.key .o{background:none;border-color:var(--ink)}
+#p-first .key{margin-top:14px}#p-line .key i:not(.r){background:var(--okr)}#cmp td{padding-left:12px}#cmp th{white-space:nowrap;font-size:15px;padding-right:0}
+#tip{position:fixed;display:none;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 11px;font-size:14px;border-radius:3px;z-index:3}
+@media(max-width:900px){.page{grid-template:"nav" auto "main" auto "side" auto/minmax(0,1fr)}main{padding:22px 16px}aside{display:contents}.top{grid-area:nav;padding:16px 16px 10px}.rest{grid-area:side;padding:24px 16px}nav{margin:0;grid-template-columns:repeat(3,1fr)}nav a{padding:4px 8px;font-size:14px;line-height:1.15;justify-content:center;text-align:center}.co{margin-bottom:10px}h1{font-size:27px}.hero{gap:10px 26px;margin:14px 0 18px}.hero div{max-width:150px;font-size:14px}.hero b{font-size:40px}svg text{font-size:26px}svg .h{font-size:27px}.t90{display:none}.key{margin-top:52px}}
+@media(min-width:901px){.rest{display:flex;flex-direction:column;flex:1}}
+</style></head><body><div class="page">
+<main>
+<section id="p-through"><h1>How much fraud gets through?</h1>
+<div class="hero"><div><b id="acc"></b>of payments judged correctly. With no alerts at all: 99%</div><div class="bad"><b id="pn"></b>of frauds missed</div><div><b id="big"></b>of missed money is in payments of $250 or more</div></div>
+<div class="plot"><svg id="s1" viewBox="0 0 900 400" role="img" aria-label="Every confirmed fraud by risk score, sized by dollars lost"></svg><input id="t1" type="range" min="50" max="95" value="70" aria-label="Alert line, risk score"></div>
+<p class="key">Each circle is one fraud. Bigger means more money lost. Drag the line.</p></section>
+<section id="p-line" hidden><h1>Where should the alert line be?</h1>
+<div class="hero"><div><b id="best"></b>is the cheapest line</div><div><b id="now"></b>is the line you picked</div><div><b id="gap"></b>extra cost at your line</div></div>
+<div class="plot"><svg id="s2" viewBox="0 0 900 400" role="img" aria-label="Cost at every alert line, split into fraud losses and alert costs"></svg><input id="t2" type="range" min="50" max="95" value="70" aria-label="Alert line, risk score"></div>
+<p class="key"><span><i class="r"></i>Fraud losses</span><span><i></i>Cost of alerts</span><span>Drag the line.</span></p></section>
+<section id="p-first" hidden><h1>Who should the team check first?</h1>
+<div class="hero" id="h3"></div>
+<div class="plot"><svg id="s3" viewBox="0 0 900 460" role="img" aria-label="Payments from May and June by risk score and amount, with the alert boundary"></svg></div>
+<p class="key"><span><i></i>Fraud caught</span><span><i class="r"></i>Fraud missed</span><span><i class="o"></i>Good payment flagged</span></p></section>
+</main>
+<aside><div class="top"><p class="co">Harborlight Wallet</p>
+<nav aria-label="Pages"><a href="#through">What gets through</a><a href="#line">Where to draw the line</a><a href="#first">Who to check first</a></nav></div>
+<div class="rest">
+<div id="a-through"><table><caption>Fraud, Jan to Jun 2026</caption><thead><tr><th></th><th>Cases</th><th>Dollars</th></tr></thead><tbody><tr><th>Caught</th><td id="cn"></td><td id="cd"></td></tr><tr class="miss"><th>Missed</th><td id="mn"></td><td id="md"></td></tr><tr class="sum"><th>Total</th><td id="tn"></td><td id="td"></td></tr></tbody></table>
+<table><caption>What it takes</caption><tbody><tr><th>Good payments flagged</th><td id="fp"></td></tr><tr><th>Alerts a day</th><td id="day"></td></tr><tr><th>Team can review</th><td class="cap"></td></tr></tbody></table></div>
+<div id="a-line" hidden><table><caption id="cap2"></caption><tbody><tr class="miss"><th>Fraud losses</th><td id="lf"></td></tr><tr><th>Cost of alerts</th><td id="la"></td></tr><tr class="sum"><th>Total</th><td id="lt"></td></tr></tbody></table>
+<table><tbody><tr><th>Alerts a day</th><td id="day2"></td></tr><tr><th>Team can review</th><td class="cap"></td></tr></tbody></table>
+<div class="ctl"><p>If a false alert costs</p><div class="seg" id="fc"></div></div></div>
+<div id="a-first" hidden><div class="ctl" style="margin:0 0 30px"><p>Rank payments by</p><div class="seg" id="pol"><button data-p="0">Score</button><button data-p="1">Score and amount</button></div></div>
+<table><caption>Tested on May and June</caption><thead><tr><th></th><th>Score</th><th>With amount</th></tr></thead><tbody id="cmp"></tbody></table></div>
+<p class="foot">Fictional company, synthetic data. Costs are assumptions.</p>
+</div></aside></div><div id="tip"></div>
+<script>{
+const D=/*DATA*/null,$=i=>document.getElementById(i),usd=n=>"$"+Math.round(n).toLocaleString("en-US"),pct=(n,d=0)=>(100*n).toFixed(d)+"%",NS="http://www.w3.org/2000/svg",L=10,R=890;
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;$(p).append(e);return e};
+const hover=(e,f)=>{e.addEventListener("pointermove",v=>{const t=$("tip");t.textContent=f();t.style.display="block";t.style.left=Math.min(v.clientX+12,innerWidth-t.offsetWidth-8)+"px";t.style.top=v.clientY+14+"px"});e.addEventListener("pointerleave",()=>$("tip").style.display="none")};
+const sum=(a,f)=>a.reduce((p,d)=>p+f(d),0),set=o=>{for(const k in o)$(k).textContent=o[k]};
+let T=70,fc=D.costs.fp,pol=1;
+for(const e of document.querySelectorAll(".cap"))e.textContent=D.capacity;
+
+// Page 1. Largest first; each circle keeps its own score and moves only up or down.
+const x1=s=>L+(s-18)/82*(R-L),done=[];
+for(const[s,loss,amt]of[...D.frauds].sort((a,b)=>b[1]-a[1])){const r=Math.max(2.5,.43*Math.sqrt(loss)),cx=x1(s+.5);let y=200;
+for(let k=0;k<800;k++){const c=200+(k%2?1:-1)*Math.ceil(k/2);if(done.every(d=>(d.cx-cx)**2+(d.y-c)**2>=(d.r+r+1.2)**2)){y=c;break}}done.push({s,loss,amt,r,cx,y})}
+el("s1","line",{x1:L,x2:R,y1:376,y2:376,stroke:"var(--line)"});
+const tick1=[20,30,40,50,60,70,80,90].map(s=>[s,el("s1","text",{x:x1(s),y:398,"text-anchor":"middle",class:"t"+s},s)]);el("s1","text",{x:R,y:398,"text-anchor":"end"},"Risk score");
+const v1=el("s1","line",{y1:0,y2:436,stroke:"var(--ink)","stroke-width":1.5}),lm=el("s1","text",{y:14,class:"h","text-anchor":"end"},"Missed"),lc=el("s1","text",{y:14,class:"h"});
+for(const d of done){d.e=el("s1","circle",{cx:d.cx,cy:d.y,r:d.r});hover(d.e,()=>`${usd(d.loss)} lost, score ${d.s}`)}
+function draw1(){const m=done.filter(d=>d.s<T),c=done.filter(d=>d.s>=T),M=sum(m,d=>d.loss),C=sum(c,d=>d.loss),fp=D.fp[T-50];
+for(const d of done)d.e.setAttribute("class",d.s<T?"m":"c");
+v1.setAttribute("x1",x1(T));v1.setAttribute("x2",x1(T));lm.setAttribute("x",x1(T)-10);lc.setAttribute("x",x1(T)+10);lc.textContent="Alerted at "+T+"+";for(const[s,e]of tick1)e.style.opacity=Math.abs(s-T)<3?0:1;
+set({acc:pct((D.n-fp-m.length)/D.n,1),pn:pct(m.length/done.length),big:pct(sum(m.filter(d=>d.amt>=250),d=>d.loss)/M),cn:c.length,cd:usd(C),mn:m.length,md:usd(M),tn:done.length,td:usd(M+C),fp:fp.toLocaleString("en-US"),day:Math.round((fp+c.length)*D.scale/D.days)})}
+
+// Page 2. One column per possible line.
+const x2=t=>24+(t-50)/45*852,K=D.costs,TS=[...Array(46).keys()].map(i=>i+50);
+const cost=t=>{const m=done.filter(d=>d.s<t),c=done.filter(d=>d.s>=t),ex=d=>d.loss+K.dispute,A=c.length+D.fp[t-50];return{t,f:sum(m,ex)+(1-K.catch)*sum(c,ex),a:A*K.review+D.fp[t-50]*fc,day:A*D.scale/D.days}};
+function draw2(){$("s2").replaceChildren();const all=TS.map(t=>{const c=cost(t);c.tot=c.f+c.a;return c}),mx=Math.max(...all.map(c=>c.tot)),best=all.reduce((a,b)=>b.tot<a.tot?b:a),me=all[T-50],y=v=>v/mx*325,lim=all.find(c=>c.day<=D.capacity).t;
+el("s2","line",{x1:x2(50)-9,x2:x2(lim)-10,y1:36,y2:36,stroke:"var(--rule)"});el("s2","text",{x:x2(50)-9,y:26},"More alerts than the team can review");
+for(const c of all){const o=c.t===T?1:.5,h=y(c.a),g=y(c.f),q=el("s2","g",{opacity:o});q.innerHTML=`<rect x="${x2(c.t)-7}" y="${376-h}" width="14" height="${h}" fill="var(--okr)"/><rect x="${x2(c.t)-7}" y="${374-h-g}" width="14" height="${g}" fill="var(--bad)"/><rect x="${x2(c.t)-9.5}" y="40" width="19" height="336" fill="transparent"/>`;hover(q,()=>`Line ${c.t}: ${usd(c.tot)} total`)}
+const by=374-y(best.tot);el("s2","path",{d:`M${x2(best.t)-6} ${by-15}h12l-6 9z`,fill:"var(--ink)"});el("s2","text",{x:x2(best.t),y:by-22,class:"h","text-anchor":"middle"},"Cheapest: "+best.t);
+el("s2","line",{x1:x2(T),x2:x2(T),y1:378,y2:436,stroke:"var(--ink)","stroke-width":1.5});
+for(const t of[50,60,70,80,90])if(Math.abs(t-T)>2)el("s2","text",{x:x2(t),y:398,"text-anchor":"middle",class:"t"+t},t);el("s2","text",{x:T>90?x2(86):x2(95)+9,y:398,"text-anchor":"end"},"Risk score");
+set({best:best.t,now:T,gap:"+"+pct(me.tot/best.tot-1,1),cap2:`Six-month cost at line ${T}`,lf:usd(me.f),la:usd(me.a),lt:usd(me.tot),day2:Math.round(me.day)});window.costs=all}
+for(const v of[5,15,30,60]){const b=document.createElement("button");b.textContent="$"+v;b.dataset.v=v;b.onclick=()=>{fc=v;press();draw2()};$("fc").append(b)}
+const press=()=>{for(const b of $("fc").children)b.setAttribute("aria-pressed",+b.dataset.v===fc);for(const b of $("pol").children)b.setAttribute("aria-pressed",+b.dataset.p===pol)};
+
+// Page 3. May-June payments: all frauds, plus good payments that either rule flags.
+const x3=s=>56+(s-18)/82*(R-56),y3=a=>428-Math.log10(Math.max(a,1))/3.65*420,P=D.policy;
+for(const a of[1,10,100,1000]){el("s3","line",{x1:56,x2:R,y1:y3(a),y2:y3(a),stroke:"var(--line)"});el("s3","text",{x:46,y:y3(a)+5,"text-anchor":"end"},a===1000?"$1K":"$"+a)}
+for(const s of[20,30,40,50,60,70,80,90])el("s3","text",{x:x3(s),y:452,"text-anchor":"middle",class:"t"+s},s);el("s3","text",{x:R,y:452,"text-anchor":"end"},"Risk score");
+const area=el("s3","path",{fill:"var(--okr)",opacity:.09}),edge=el("s3","path",{fill:"none",stroke:"var(--ink)","stroke-width":1.5}),lab=el("s3","text",{class:"h","text-anchor":"end"},"Alerted");
+const pts=D.hold.map(([s,a,f,p,q])=>{const e=el("s3","circle",{cx:x3(s+.5),cy:y3(a),r:f?6:3.5});hover(e,()=>`${usd(a)} payment, score ${s}, ${f?"fraud":"good"}`);return{f,k:[p,q],e}});
+function draw3(){for(const d of pts){const on=d.k[pol];d.e.setAttribute("class",d.f?(on?"c":"m"):(on?"g on":"g off"))}
+const c=D.curve.filter(([s,a],i)=>a<=4467&&(a>1||D.curve[i-1][1]>1)),path=pol?c.map(([s,a],i)=>(i?"L":"M")+x3(s+.5)+" "+y3(a)).join(""):`M${x3(70)} 8V428`,x0=pol?x3(c[0][0]+.5):x3(70);edge.setAttribute("d",path);area.setAttribute("d",path+(pol?`H${R}V8H${x0}Z`:`H${R}V8Z`));
+lab.setAttribute("x",R-6);lab.setAttribute("y",26);
+const w=P[pol],o=P[0],h=[[w.TP+" of "+(w.TP+w.FN),"frauds caught"],[w.alerts,"payments to review"],[pol?"−"+pct(1-w.total_cost/o.total_cost):usd(w.total_cost),pol?"total cost, against score alone":"total cost in two months"]];
+$("h3").replaceChildren(...h.map(([a,b])=>{const d=document.createElement("div"),e=document.createElement("b");e.textContent=a;d.append(e,b);return d}))}
+for(const[n,f,k]of[["Frauds missed",p=>p.FN,"miss"],["Fraud dollars caught",p=>pct(p.dollar_recall)],["False alerts",p=>p.FP],["Good $250+ flagged",p=>pct(p.fpr_250_plus,1)],["Total cost",p=>usd(p.total_cost),"sum"]]){const r=$("cmp").insertRow();if(k)r.className=k;const t=document.createElement("th");t.textContent=n;r.append(t);for(const p of P)r.insertCell().textContent=f(p)}
+for(const b of $("pol").children)b.onclick=()=>{pol=+b.dataset.p;press();draw3()};
+
+function place(){for(const[i,s,f]of[["t1","s1",x1],["t2","s2",x2]]){const k=$(s).clientWidth/900,n=$(i);n.style.left=f(50)*k-13+"px";n.style.width=(f(95)-f(50))*k+26+"px";n.style.top=436*k-22+"px"}}
+function show(){const v=["line","first"].find(p=>location.hash==="#"+p)||"through";for(const p of["through","line","first"]){$("p-"+p).hidden=$("a-"+p).hidden=p!==v}for(const a of document.querySelectorAll("nav a"))a.hash==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");place()}
+for(const i of["t1","t2"])$(i).addEventListener("input",e=>{T=+e.target.value;$("t1").value=$("t2").value=T;draw1();draw2()});
+const ro=new ResizeObserver(place);ro.observe($("s1"));ro.observe($("s2"));addEventListener("hashchange",show);press();draw1();draw2();draw3();show();
+}</script></body></html>

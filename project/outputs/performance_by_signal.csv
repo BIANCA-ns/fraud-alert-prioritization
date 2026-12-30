@@ -1,0 +1,8 @@
+segment,payments,frauds,alerts,precision,recall,fpr,avg_precision,missed_loss,dimension
+Under 30 days,1330,93,174,0.5,0.9355,0.0703,0.8843,1083.72,Device age
+30-179 days,6158,73,102,0.4706,0.6575,0.0089,0.6783,5205.43,Device age
+180+ days,12355,33,120,0.1167,0.4242,0.0086,0.1562,9165.94,Device age
+Unknown,157,1,4,0.25,1.0,0.0192,0.5,0.0,Device age
+Match,18901,111,229,0.2795,0.5766,0.0088,0.4939,15127.52,Country match
+Mismatch,798,86,165,0.5091,0.9767,0.1138,0.9007,289.41,Country match
+Unknown,301,3,6,0.3333,0.6667,0.0134,0.8095,38.16,Country match

@@ -1,0 +1,10 @@
+scenario,best_threshold,best_cost,cost_at_70,regret_at_70,best_within_capacity
+Base case,74,27343.512,27657.632,0.0115,74
+False alert costs $5,57,24971.765,25157.632,0.0074,70
+False alert costs $30,77,29121.117,31407.632,0.0785,77
+False alert costs $60,84,30749.987,38907.632,0.2653,84
+False alert costs $100,84,31709.987,48907.632,0.5423,84
+Review costs $4,70,25973.632,25973.632,0.0,70
+Review costs $16,77,29467.347,30773.632,0.0443,77
+Reviewer stops 70% of alerted fraud,77,34668.931,35494.716,0.0238,77
+Reviewer stops 100% of alerted fraud,74,23659.5,23739.09,0.0034,74
